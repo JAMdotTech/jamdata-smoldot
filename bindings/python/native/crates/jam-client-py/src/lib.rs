@@ -368,7 +368,7 @@ impl Ce128Client {
         }
         let config = self.config.clone();
         let cancellation = self.cancellation.clone();
-        let anchor = py.allow_threads(|| {
+        let anchor = py.detach(|| {
             self.runtime.block_on(observe_up0_finality_anchor(
                 &config,
                 Duration::from_millis(timeout_ms),
@@ -407,7 +407,7 @@ impl Ce128Client {
         }
         let config = self.config.clone();
         let cancellation = self.cancellation.clone();
-        let result = py.allow_threads(|| {
+        let result = py.detach(|| {
             self.runtime.block_on(fetch_block_raw(
                 &config,
                 expected_hash,
@@ -458,7 +458,7 @@ impl Ce128Client {
         }
         let config = self.config.clone();
         let cancellation = self.cancellation.clone();
-        let payloads = py.allow_threads(|| {
+        let payloads = py.detach(|| {
             self.runtime.block_on(fetch_blocks_raw(
                 &config,
                 &expected_hashes,
@@ -512,7 +512,7 @@ impl Ce128Client {
         }
         let config = self.config.clone();
         let cancellation = self.cancellation.clone();
-        let payloads = py.allow_threads(|| {
+        let payloads = py.detach(|| {
             self.runtime.block_on(fetch_descending_blocks_raw(
                 &config,
                 expected_hash,
@@ -565,7 +565,7 @@ impl Ce128Client {
         }
         let config = self.config.clone();
         let cancellation = self.cancellation.clone();
-        let payloads = py.allow_threads(|| {
+        let payloads = py.detach(|| {
             self.runtime.block_on(fetch_ascending_blocks_raw(
                 &config,
                 expected_parent_hash,
@@ -617,7 +617,7 @@ impl Ce128Client {
         }
         let config = self.config.clone();
         let cancellation = self.cancellation.clone();
-        let result = py.allow_threads(|| {
+        let result = py.detach(|| {
             self.runtime
                 .block_on(observe_up0_and_fetch_ascending_blocks_raw(
                     &config,
@@ -684,7 +684,7 @@ impl Ce128Client {
         }
         let config = self.config.clone();
         let cancellation = self.cancellation.clone();
-        let result = py.allow_threads(|| {
+        let result = py.detach(|| {
             self.runtime
                 .block_on(observe_up0_and_fetch_descending_blocks_raw(
                     &config,
@@ -744,7 +744,7 @@ impl Ce128Client {
         }
         let config = self.config.clone();
         let cancellation = self.cancellation.clone();
-        let headers = py.allow_threads(|| {
+        let headers = py.detach(|| {
             self.runtime.block_on(fetch_block_headers_raw(
                 &config,
                 expected_hash,
@@ -803,7 +803,7 @@ impl Ce128Client {
         }
         let config = self.config.clone();
         let cancellation = self.cancellation.clone();
-        let result = py.allow_threads(|| {
+        let result = py.detach(|| {
             self.runtime
                 .block_on(observe_up0_and_fetch_verified_state_ranges(
                     &config,
@@ -886,7 +886,7 @@ impl Ce128Client {
         }
         let config = self.config.clone();
         let cancellation = self.cancellation.clone();
-        let result = py.allow_threads(|| {
+        let result = py.detach(|| {
             self.runtime
                 .block_on(observe_up0_and_fetch_tip_parent_state_singletons(
                     &config,
@@ -962,7 +962,7 @@ impl Ce128Client {
         let mut owned = Vec::with_capacity(count);
         for i in 0..count {
             let item = messages.get_item(i)?;
-            let bytes = item.downcast::<PyBytes>()?.as_bytes();
+            let bytes = item.cast::<PyBytes>()?.as_bytes();
             remaining = remaining
                 .checked_sub(bytes.len())
                 .ok_or_else(|| PyValueError::new_err("JAMNP request exceeds the byte limit"))?;
@@ -1046,7 +1046,7 @@ type PyStateRange = (
 
 impl Ce128Client {
     fn exchange(&self, py: Python<'_>, request: PeerRequest) -> PyResult<PeerResponse> {
-        py.allow_threads(|| {
+        py.detach(|| {
             let _guard = self
                 .request_lock
                 .lock()

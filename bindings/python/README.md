@@ -264,11 +264,9 @@ finality decision themselves.
 ## Build and test
 
 Run these commands from `bindings/python` in a checkout of this fork. Use Rust
-1.93.0, a native linker, and a CPython 3.12 build environment. Set `python`
-to that environment's interpreter, for example by activating its virtual
-environment first. The wheel uses the CPython 3.12 stable ABI and is suitable
-for ordinary GIL-enabled CPython 3.12, 3.13 and 3.14 on the same platform and
-architecture. Each target OS and architecture needs its own wheel.
+1.93.0 and a native linker. Activate a standard CPython 3.14 virtual
+environment before building the wheel. The extension targets the CPython
+3.14 ABI. Each target OS and architecture needs its own wheel.
 
 ```sh
 python -m pip install maturin==1.16.0
@@ -280,7 +278,7 @@ The native tests use the fork's [CE128 vectors](../../contracts/jam-ce128/v1/)
 and [recorded CE129 exchange](../../lib/src/jam/trie/fixtures/polkajam-ce129.json).
 The authenticated peer fixture binds UDP on loopback. The release wheel is under
 `target/wheels/` at the fork root. For example, a Windows x64 build produces
-`jam_explorer_jam_client-0.2.0-cp312-abi3-win_amd64.whl`.
+`jam_explorer_jam_client-0.2.0-cp314-cp314-win_amd64.whl`.
 
 From `bindings/python`, run the fork's installed-wheel check with a supported
 interpreter. Replace `<wheel-name>` with the filename printed by Maturin.

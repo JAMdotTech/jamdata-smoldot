@@ -12,7 +12,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 jam-ce128-core = { path = "../jam-ce128-core" }
-pyo3 = { version = "0.24.2", features = ["abi3-py312"] }
+pyo3 = "0.27.2"
 tokio = { version = "1.44.2", default-features = false, features = ["rt-multi-thread"] }
 tokio-util = { version = "0.7.13", default-features = false, features = ["rt"] }
 

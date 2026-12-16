@@ -42,7 +42,7 @@ verified commit. See [the release checklist](RELEASING.md).
 
 This fork builds both the Python wheel and the [Observatory browser bundle](#build-the-jam-observatory-browser-client) from the Rust sources in `lib/`. The Collector bindings include the native JAM transport, PyO3 module and `jam_explorer_jam_client` Python package. Each platform builds its own wheel.
 
-Run these commands from the root of a standalone clone with an active CPython 3.12 virtual environment and a native Rust linker.
+Run these commands from the root of a standalone clone with an active CPython 3.14 virtual environment and a native Rust linker.
 
 ```sh
 rustup toolchain install 1.93.0 --profile minimal

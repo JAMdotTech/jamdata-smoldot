@@ -1,7 +1,8 @@
-"""Install one stable-ABI wheel in a fresh venv and exercise its public Python API."""
+"""Install one CPython 3.14 wheel in a fresh venv and exercise its public Python API."""
 
 import argparse
 import hashlib
+from email.parser import BytesParser
 import os
 import platform
 import subprocess
@@ -16,9 +17,11 @@ from zipfile import ZipFile
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("wheel", type=Path)
+    if sys.implementation.name != "cpython" or sys.version_info[:2] != (3, 14):
+        parser.error("this release requires CPython 3.14")
     wheel = parser.parse_args().wheel.resolve(strict=True)
-    if wheel.suffix != ".whl" or "-cp312-abi3-" not in wheel.name:
-        parser.error("expected a cp312-abi3 wheel")
+    if wheel.suffix != ".whl" or "-cp314-cp314-" not in wheel.name:
+        parser.error("expected a cp314-cp314 wheel")
     fork = Path(__file__).resolve().parents[1]
     tests = fork / "bindings/python/tests"
 
@@ -42,6 +45,14 @@ def main() -> None:
         if not extension.is_relative_to(env) or not extension.name.endswith(tuple(EXTENSION_SUFFIXES)):
             raise RuntimeError(f"Expected a native extension inside the fresh environment, found {extension}")
         with ZipFile(wheel) as archive:
+            metadata_file, = (n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))
+            wheel_file, = (n for n in archive.namelist() if n.endswith(".dist-info/WHEEL"))
+            metadata = BytesParser().parsebytes(archive.read(metadata_file))
+            tags = BytesParser().parsebytes(archive.read(wheel_file)).get_all("Tag", [])
+            if metadata["Requires-Python"] != "==3.14.*":
+                raise RuntimeError("The package must require CPython 3.14")
+            if not tags or any(not tag.startswith("cp314-cp314-") for tag in tags):
+                raise RuntimeError(f"Unexpected platform wheel tags: {tags}")
             if archive.read(f"jam_explorer_jam_client/{extension.name}") != extension.read_bytes():
                 raise RuntimeError("Installed native extension differs from the wheel")
             license_member, = (name for name in archive.namelist() if name.endswith(".dist-info/licenses/LICENSE"))

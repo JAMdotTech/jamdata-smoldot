@@ -36,9 +36,9 @@ downloaded ZIP bytes to the reported digests before extraction.
 
 For each wheel, extract the archive to a separate directory. Match its
 filename and SHA-256 to `provenance.json`. Check the source commit, native
-lock digest and successful tests on CPython 3.12, 3.13 and 3.14. Preserve
+lock digest and successful tests on CPython 3.14. Preserve
 each runner's wheel filename, including its platform tag. The files start
-with `jam_explorer_jam_client-0.2.0-cp312-abi3-`.
+with `jam_explorer_jam_client-0.2.0-cp314-cp314-`.
 
 Rename the original browser ZIP to `jamdata-smoldot-browser-0.2.0.zip`.
 Repacking it changes its digest. Verify these five root entries only.
