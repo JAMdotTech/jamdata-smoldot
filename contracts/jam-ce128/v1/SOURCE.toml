@@ -1,6 +1,6 @@
 # This copy pins Explorer's language-neutral CE128 framing contract for offline builds.
 [source]
-repository = "https://github.com/JAMdotTech/explorer"
+repository = "https://github.com/JAMdotTech/jamdata-monorepo"
 revision = "a83a0b6e38731ed7bfeccd741d736955cb2ba06d"
 directory = "contracts/jam-ce128/v1"
 git_tree = "afd82210c86bfdb5bfe61a718f3c20332d5db69c"

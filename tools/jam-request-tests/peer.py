@@ -14,7 +14,7 @@ from aioquic.asyncio import QuicConnectionProtocol, serve
 from aioquic.h3.connection import H3_ALPN, H3Connection
 from aioquic.h3.events import HeadersReceived, WebTransportStreamDataReceived
 from aioquic.quic.configuration import QuicConfiguration
-from aioquic.quic.events import ProtocolNegotiated, StreamDataReceived
+from aioquic.quic.events import ProtocolNegotiated, StopSendingReceived, StreamDataReceived
 from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
@@ -95,8 +95,16 @@ class Transport(QuicConnectionProtocol):
         self.peer, self.web = peer, web
         self.http = None
         self.sessions, self.up0, self.buffers = set(), set(), {}
+        self.finished_requests = set()
+        self.pending_replies = {}
 
     def quic_event_received(self, event):
+        if isinstance(event, StopSendingReceived):
+            # A client can cancel between the two writes of a fragmented reply.
+            pending = self.pending_replies.pop(event.stream_id, None)
+            if pending is not None:
+                pending.cancel()
+            return
         if not self.web:
             if isinstance(event, StreamDataReceived):
                 self.receive(event.stream_id, event.data, event.end_stream)
@@ -121,6 +129,12 @@ class Transport(QuicConnectionProtocol):
     def receive(self, stream, data, fin):
         if stream in self.up0:
             return
+        if stream in self.finished_requests:
+            # A retransmitted FIN can yield another empty WebTransport event.
+            # Only the first FIN consumes a case and schedules its response.
+            if data:
+                self.fail(stream, "data after request FIN")
+            return
         buf = self.buffers.setdefault(stream, bytearray())
         if not buf and data and data[0] != 0:
             # Record a CE opening even when its initiator never finishes sending a request.
@@ -144,6 +158,7 @@ class Transport(QuicConnectionProtocol):
             self.peer.publish()
             self._quic.send_stream_data(stream, frame(self.peer.hello))
             return
+        self.finished_requests.add(stream)
         actual = bytes(buf)
         self.peer.records.append(hexstr(actual))
         expected = self.peer.pending.popleft() if self.peer.pending else None
@@ -162,10 +177,11 @@ class Transport(QuicConnectionProtocol):
         self._quic.send_stream_data(stream, reply[:2])
         self.transmit()
         def finish():
+            self.pending_replies.pop(stream, None)
             if self._quic._close_event is None:
                 self._quic.send_stream_data(stream, reply[2:], end_stream=True)
                 self.transmit()
-        asyncio.get_running_loop().call_later(0.008, finish)
+        self.pending_replies[stream] = asyncio.get_running_loop().call_later(0.008, finish)
 
     def reset(self, stream):
         self._quic.reset_stream(stream, error_code=0x52E4A40FA8DB if self.web else 6)

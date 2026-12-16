@@ -1,0 +1,4 @@
+# Keep the licence and the native dependency digest identical across release runners.
+/LICENSE text eol=lf
+/bindings/python/LICENSE text eol=lf
+/bindings/python/native/Cargo.lock text eol=lf

@@ -1,6 +1,6 @@
 # Packaged JAM request checks
 
-Run these checks from a standalone fork checkout. Use a fresh CPython 3.12+
+Run these checks from a standalone fork checkout. Use a fresh CPython 3.14
 virtual environment, Node 24, and an installed Chrome or Chromium browser.
 Replace `WHEEL` with the exact path to the just-built platform wheel.
 

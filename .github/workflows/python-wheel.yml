@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   wheel:
-    name: Stable-ABI wheel on ${{ matrix.platform }}
+    name: CPython 3.14 wheel on ${{ matrix.platform }}
     strategy:
       fail-fast: false
       matrix:
@@ -42,21 +42,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Set up CPython 3.13
-        id: py313
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
-        with:
-          python-version: '3.13'
       - name: Set up CPython 3.14
         id: py314
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: '3.14'
-      - name: Set up the CPython 3.12 build interpreter
-        id: py312
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
-        with:
-          python-version: '3.12'
       - name: Install build tools
         shell: bash
         run: |
@@ -65,16 +55,14 @@ jobs:
       - name: Test the locked native workspace
         working-directory: bindings/python
         env:
-          PYO3_PYTHON: ${{ steps.py312.outputs.python-path }}
+          PYO3_PYTHON: ${{ steps.py314.outputs.python-path }}
         run: cargo test --locked --workspace --manifest-path native/Cargo.toml
       - name: Build the release wheel
         working-directory: bindings/python
         run: python -m maturin build --release --locked --interpreter python --out ../../target/wheels
-      - name: Verify the same installed wheel on CPython 3.12, 3.13 and 3.14
+      - name: Verify the installed wheel on CPython 3.14
         shell: python
         env:
-          PY312: ${{ steps.py312.outputs.python-path }}
-          PY313: ${{ steps.py313.outputs.python-path }}
           PY314: ${{ steps.py314.outputs.python-path }}
         run: |
           import hashlib
@@ -97,14 +85,11 @@ jobs:
           directory = Path("target/wheels")
           wheel, = directory.glob("*.whl")
           digest = sha256(wheel)
-          versions = []
-          for name, minor in (("PY312", "3.12"), ("PY313", "3.13"), ("PY314", "3.14")):
-              python = os.environ[name]
-              version = output(python, "-I", "-c", "import platform; print(platform.python_version())")
-              if not version.startswith(minor + "."):
-                  raise RuntimeError(f"Expected CPython {minor}, received {version}")
-              subprocess.run([python, "-I", "tools/check-python-wheel.py", wheel], check=True)
-              versions.append(version)
+          python = os.environ["PY314"]
+          version = output(python, "-I", "-c", "import platform; print(platform.python_version())")
+          if not version.startswith("3.14."):
+              raise RuntimeError(f"Expected CPython 3.14, received {version}")
+          subprocess.run([python, "-I", "tools/check-python-wheel.py", wheel], check=True)
           if sha256(wheel) != digest:
               raise RuntimeError("The wheel changed during its interpreter checks")
           record = {
@@ -113,9 +98,9 @@ jobs:
               "wheel_sha256": digest,
               "native_lock_sha256": sha256(Path("bindings/python/native/Cargo.lock")),
               "rust": output("rustc", "--version", "--verbose"),
-              "maturin": output(os.environ["PY312"], "-m", "maturin", "--version"),
+              "maturin": output(python, "-m", "maturin", "--version"),
               "build_python": platform.python_version(),
-              "tested_pythons": versions,
+              "tested_pythons": [version],
               "platform": platform.platform(),
               "machine": platform.machine(),
           }

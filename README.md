@@ -28,15 +28,21 @@ This repository contains the following components:
 
 ## JAM fork releases
 
-Stable fork releases use tags such as `v0.1.3` on `development`. Release candidates use tags such as `v0.1.4-rc1` on working branches other than `main` and `development`, and are marked as prereleases on GitHub. Build and verify the three Python wheels and the browser bundle from the same commit before publishing. The release manifest and checksums identify the tested downloads. [Fork releases](https://github.com/JAMdotTech/smoldot-bespoke/releases)
+The first [jamdata-smoldot release](https://github.com/JAMdotTech/jamdata-smoldot/releases) after the repository rename is `v0.2.0`.
+It keeps the JAM protocol behavior, public APIs, Python import and Rust crate names of `v0.1.3`.
+Use `jamdata-smoldot-browser-0.2.0.zip` for the browser and the matching
+`jam_explorer_jam_client` 0.2.0 wheel for the target platform.
 
-The v0.1.3 release retains the JAM protocol behavior and public interfaces of v0.1.2.
+Stable releases use tags on `development`. For a prerelease, tag a working
+branch other than `main` or `development` and mark the GitHub release as a
+prerelease. Promote the three wheels and browser bundle from the same
+verified commit. See [the release checklist](RELEASING.md).
 
 ## Build the JAM Python wheel
 
 This fork builds both the Python wheel and the [Observatory browser bundle](#build-the-jam-observatory-browser-client) from the Rust sources in `lib/`. The Collector bindings include the native JAM transport, PyO3 module and `jam_explorer_jam_client` Python package. Each platform builds its own wheel.
 
-Run these commands from the root of a standalone clone with an active CPython 3.12 virtual environment and a native Rust linker.
+Run these commands from the root of a standalone clone with an active CPython 3.14 virtual environment and a native Rust linker.
 
 ```sh
 rustup toolchain install 1.93.0 --profile minimal
